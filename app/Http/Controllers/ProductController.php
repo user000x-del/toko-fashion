@@ -29,7 +29,14 @@ class ProductController extends Controller
     public function show(Product $product)
     {   
         abort_unless($product->is_active, 404);
+        
         $product->load('category', 'variants');
-        return view('products.show', compact('product'));
+        
+        $sizeOrder = ['S','M','L','XL'];
+        $sizes = $product->variants->pluck('size')->unique()
+          ->sortBy(fn ($size)=>array_search($size, $sizeOrder));
+        $variantsByColor = $product->variants->groupBy('color');
+        $totalStock = $product->variants->sum('stock');
+        return view('products.show', compact('product','sizes','variantsByColor','totalStock'));
     }
 }
